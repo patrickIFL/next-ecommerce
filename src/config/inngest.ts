@@ -44,8 +44,10 @@ export const inngest = new Inngest({ id: "next-ecommerce" });
 
 // USER CREATED
 export const syncUserCreation = inngest.createFunction(
-  { id: "sync-user-from-clerk" },
-  { event: "clerk/user.created" },
+  {
+    id: "sync-user-from-clerk",
+    triggers: [{ event: "clerk/user.created" }],
+  },
   async ({ event }) => {
     console.log("[User Created] Incoming event:", JSON.stringify(event));
 
@@ -78,8 +80,10 @@ export const syncUserCreation = inngest.createFunction(
 
 // USER UPDATED
 export const syncUserUpdation = inngest.createFunction(
-  { id: "update-user-from-clerk" },
-  { event: "clerk/user.updated" },
+  {
+    id: "update-user-from-clerk",
+    triggers: [{ event: "clerk/user.updated" }],
+  },
   async ({ event }) => {
     console.log("[User Updated] Incoming event:", JSON.stringify(event));
 
@@ -112,8 +116,10 @@ export const syncUserUpdation = inngest.createFunction(
 
 // USER DELETED
 export const syncUserDeletion = inngest.createFunction(
-  { id: "delete-user-with-clerk" },
-  { event: "clerk/user.deleted" },
+  {
+    id: "delete-user-with-clerk",
+    triggers: [{ event: "clerk/user.deleted" }],
+  },
   async ({ event }) => {
     console.log("[User Deleted] Incoming event:", JSON.stringify(event));
 
@@ -138,9 +144,7 @@ export const syncUserDeletion = inngest.createFunction(
 export const syncUserOnLogin = inngest.createFunction(
   {
     id: "sync-user-on-login",
-  },
-  {
-    event: "clerk/session.created", // triggers when a user logs in
+    triggers: [{ event: "clerk/session.created" }],
   },
   async ({ event }) => {
     console.log("[Login] Incoming session event:", JSON.stringify(event));
@@ -178,8 +182,8 @@ export const createUserOrder = inngest.createFunction(
   {
     id: "create-user-order",
     batchEvents: { maxSize: 5, timeout: "5s" },
+    triggers: [{ event: "order/created" }],
   },
-  { event: "order/created" },
   async ({ events }) => {
     for (const event of events) {
       const data = event.data;
@@ -241,9 +245,7 @@ export const createUserOrder = inngest.createFunction(
 export const restoreExpiredReservations = inngest.createFunction(
   {
     id: "restore-expired-stock-reservations",
-  },
-  {
-    cron: "*/15 * * * *", // every 15 minutes
+    triggers: [{ cron: "*/15 * * * *" }],
   },
   async () => {
     console.log("[Stock Cron] Running expired reservation cleanup...");
